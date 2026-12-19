@@ -1,0 +1,1 @@
+import {access} from 'node:fs/promises';import {execFileSync} from 'node:child_process';for(let p of ['index.html','styles.css','app.js','metrics.js','chart.js'])await access('public/'+p);for(let p of ['app.js','metrics.js','chart.js'])execFileSync(process.execPath,['--check','public/'+p],{stdio:'inherit'});console.log('Static production assets validated.')

@@ -1,0 +1,14 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {validate,parseCsv,scale,brier,nll,reliability,auc,analyze,split,fitTemperature,evaluate,threshold,sample} from '../public/metrics.js';
+const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,a+' != '+b);
+test('valid CSV and reverse columns',()=>assert.deepEqual(parseCsv('correct,confidence\n1,.9\n0,.2'),[{confidence:.9,correct:1},{confidence:.2,correct:0}]));
+test('invalid values and missing field rejected',()=>{for(let t of ['confidence,correct\n,1\n.2,0','confidence,correct\n1.1,1\n.2,0','confidence,correct\n.9,3\n.2,0','confidence,other\n.9,1\n.2,0'])assert.throws(()=>parseCsv(t))});
+test('Brier and ECE hand-computed',()=>{let r=[{confidence:.8,correct:1},{confidence:.2,correct:0}];close(brier(r),.04);close(analyze(r).ece,.2);close(nll(r),-Math.log(.8));});
+test('AUROC perfect and tied, one class undefined',()=>{close(auc([{confidence:.8,correct:1},{confidence:.3,correct:0}]),1);close(auc([{confidence:.5,correct:1},{confidence:.5,correct:0}]),.5);assert.equal(auc([{confidence:.1,correct:0}]),null)});
+test('1.0 confidence is placed in last bin',()=>{let r=reliability([{confidence:1,correct:1}],10);assert.equal(r[9].n,1);assert.equal(r[0].p,null)});
+test('temperature transforms logits monotonically',()=>{close(scale(.8,1),.8);assert.ok(scale(.8,2)<.8);assert.ok(scale(.2,2)>.2)});
+test('split is disjoint and complete',()=>{let rows=sample(),{train,test}=split(rows);assert.equal(train.length+test.length,rows.length);assert.equal(train.filter(r=>test.includes(r)).length,0)});
+test('temperature fit does not worsen train NLL',()=>{let {train}=split(sample()),t=fitTemperature(train);assert.ok(nll(train.map(r=>({...r,confidence:scale(r.confidence,t)})))<=nll(train)+1e-9)});
+test('test set metrics evaluated only on holdout',()=>{let r=evaluate(sample());assert.equal(r.before.n,r.test);assert.equal(r.after.n,r.test);assert.equal(r.train+r.test,600);assert.ok(r.temperature>0)});
+test('threshold with zero accepted is explicit',()=>{let r=threshold([{confidence:.3,correct:1}],.8);assert.equal(r.coverage,0);assert.equal(r.accuracy,null)});
+test('sample deterministic',()=>assert.deepEqual(sample(),sample()));
