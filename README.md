@@ -7,8 +7,12 @@ A privacy-first workbench to measure whether AI prediction confidence reflects o
 
 ![Architecture](https://img.shields.io/badge/architecture-browser--first-12A594)
 ![Node tests](https://img.shields.io/badge/tests-11%20passed-22C55E)
+[![CI](https://github.com/mhussain950091-tech/TrustLens/actions/workflows/ci.yml/badge.svg)](https://github.com/mhussain950091-tech/TrustLens/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/live%20demo-Vercel-111827)](https://trustlens-amber.vercel.app)
 ![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-64748B)
 ![License](https://img.shields.io/badge/license-Apache--2.0-64748B)
+
+**[Launch live application](https://trustlens-amber.vercel.app)**
 
 </div>
 
@@ -99,7 +103,7 @@ vercel.json      Vercel output and security headers
 - Chromium browser smoke checks passed on desktop (1440 × 1000) and mobile (390 × 844): demo, chart controls, CSV import, local report download, no page errors and no horizontal page overflow on mobile. See [verification notes](docs/VERIFICATION.md).
 - `npm run build` validates asset presence and JavaScript syntax.
 - Deploy on Vercel by importing this repository, selecting Other framework, build command `npm run build`, output directory `public`. No environment variables are required. Vercel configuration is provided.
-- Live deployment is not assumed until a successful Vercel build and public URL have been verified.
+- Production is deployed on Vercel: [https://trustlens-amber.vercel.app](https://trustlens-amber.vercel.app). Public HTTP 200 and matching application assets verified on 19 December 2026. GitHub repository connected for automatic deployments.
 
 ![Full workspace](docs/screenshots/full-workspace.png)
 
